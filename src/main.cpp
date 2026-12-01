@@ -13,9 +13,9 @@ int main(int argc, char** argv) {
     std::srand(seed);
     Terminal terminal;
     Character characters[3] = {
-        {0, "Split Hunter", "Starts with three balls. Green bricks may split a ball.", "Split Burst: add two balls to the launch queue.", 3, 7, 2},
-        {1, "Prism Mage", "Balls cycle through colors and gain a small damage bonus.", "Prism Burst: damage every second brick.", 2, 7, 3},
-        {2, "Gatekeeper", "Starts with a wide paddle and blocks one missed ball per level.", "Magnetic Recall: recover a ball and widen the paddle.", 2, 11, 1}
+        {0, "分裂猎手", "初始三球，绿砖有概率分裂", "主动技能：额外生成两球", 3, 7, 2},
+        {1, "棱镜法师", "球色循环，伤害提升", "主动技能：攻击部分砖块", 2, 7, 3},
+        {2, "守门铁卫", "托盘较宽，每关免漏一球", "主动技能：回球并扩大托盘", 2, 11, 1}
     };
     PlayerRecord records[10] = {};
     int recordCount = 0;
@@ -26,14 +26,14 @@ int main(int argc, char** argv) {
         if (choice == 'q' || choice == KEY_ESCAPE) break;
         if (choice == '1') {
             showCharacters(terminal, characters, 3);
-            std::cout << "\nChoose character (1-3), or Q to return: " << std::flush;
+            std::cout << "\n请选择角色（1-3），按 Q 返回：" << std::flush;
             int pick = terminal.readKey();
             while (pick == KEY_NONE) pick = terminal.readKey();
             if (pick >= '1' && pick <= '3') {
                 PlayerRecord result = {};
                 playGame(terminal, characters[pick - '1'], result);
                 if (result.score > 0 && recordCount < 10) {
-                    std::cout << "\nEnter a name for the leaderboard: " << std::flush;
+                    std::cout << "\n请输入排行榜名称（不要包含空格）：" << std::flush;
                     terminal.beginLineInput();
                     if (!(std::cin >> result)) {
                         std::cin.clear();

@@ -3,7 +3,11 @@
 
 #include <stddef.h>
 
-/* A fixed-capacity sequential list used to manage the bricks in a level. */
+/*
+ * TODO 第 5 步：用顺序表管理一个关卡的砖块。
+ * 先理解 size 表示有效元素个数，再实现插入、查找、遍历和删除。
+ * 这个模板的写法只是为了复用代码，学习时可以先把 T 换成 Brick。
+ */
 template <typename T, int Capacity>
 struct SequentialList {
     T items[Capacity];
@@ -36,7 +40,11 @@ struct SequentialList {
     }
 };
 
-/* A ring-buffer queue used to schedule balls created by skills and bricks. */
+/*
+ * TODO 第 6 步：用循环队列管理等待生成的弹球。
+ * front 指向队头，rear 指向下一个可入队位置，size 用于区分空和满。
+ * 重点观察下标加一后如何通过取模回到数组开头。
+ */
 template <typename T, int Capacity>
 struct CircularQueue {
     T items[Capacity];
@@ -65,7 +73,10 @@ struct CircularQueue {
     }
 };
 
-/* A stack of collision effects, processed in reverse insertion order. */
+/*
+ * TODO 第 7 步：用栈保存砖块碰撞效果。
+ * top 指向下一个空位置，push 放入效果，pop 取出最近一次压入的效果。
+ */
 template <typename T, int Capacity>
 struct EffectStack {
     T items[Capacity];

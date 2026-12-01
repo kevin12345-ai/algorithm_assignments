@@ -29,6 +29,7 @@ struct CollisionEffect {
 };
 
 struct GameState {
+    // TODO 第 2 步：新增游戏变量时先放入状态结构体，避免使用全局变量。
     SequentialList<Brick, MAX_BRICKS> bricks;
     CircularQueue<Ball, MAX_BALLS> pendingBalls;
     EffectStack<CollisionEffect, MAX_EFFECTS> effects;
@@ -67,6 +68,7 @@ int colorForBrick(int type) {
 }
 
 void initializeLevel(GameState& game) {
+    // TODO 第 8 步：修改 rows、columns 和条件，就能设计新的关卡布局。
     game.bricks.init();
     int rows = 4 + (game.level > 2 ? 1 : 0) + (game.level > 4 ? 1 : 0);
     int columns = 13;
@@ -127,6 +129,7 @@ void spawnQueuedBalls(GameState& game) {
 }
 
 void damageBrick(GameState& game, int index, int x, int y) {
+    // TODO 第 5 步：这里是砖块扣血、删除和计分的集中入口。
     if (index < 0 || index >= game.bricks.size) return;
     Brick& brick = game.bricks.items[index];
     int damage = 1 + game.damageBonus + ((brick.type == 0) ? 1 : 0);
@@ -146,6 +149,7 @@ void damageBrick(GameState& game, int index, int x, int y) {
 }
 
 void processEffects(GameState& game) {
+    // TODO 第 7 步：新增砖块颜色效果时，在这里增加对应的栈弹出处理。
     CollisionEffect effect;
     while (game.effects.pop(effect)) {
         if (effect.type == 2 && randomRange(1, 100) <= game.splitChance) {
@@ -160,6 +164,7 @@ void processEffects(GameState& game) {
 }
 
 void useSkill(GameState& game) {
+    // TODO 第 1 步：角色技能都从这里接入统一的游戏状态。
     if (game.energy < 8) return;
     game.energy = 0;
     if (game.character.id == 0) {
@@ -194,27 +199,28 @@ void applyUpgrade(GameState& game, int type) {
 }
 
 void showUpgradeChoice(Terminal& terminal, GameState& game) {
-    const char* names[6] = {"Wide Paddle", "Heavy Balls", "Green Split", "Shield", "Full Skill", "Extra Life"};
+    const char* names[6] = {"加宽托盘", "强化球体", "绿球分裂", "获得护盾", "技能充能", "增加生命"};
     const char* descriptions[6] = {
-        "Increase paddle width by 2", "Deal one extra point of damage", "Raise green split chance by 15%",
-        "Block one missed ball", "Fill the skill meter", "Gain one life"
+        "托盘宽度增加 2", "击中伤害增加 1", "分裂概率增加 15%",
+        "抵挡一次漏球", "技能能量充满", "生命增加 1"
     };
     int choices[MAX_UPGRADES];
     choices[0] = randomRange(0, 5);
     do { choices[1] = randomRange(0, 5); } while (choices[1] == choices[0]);
     do { choices[2] = randomRange(0, 5); } while (choices[2] == choices[0] || choices[2] == choices[1]);
     terminal.clear();
-    std::cout << "LEVEL CLEAR  |  Choose one upgrade\n\n";
+    std::cout << "关卡完成！请选择一项强化\n\n";
     for (int i = 0; i < MAX_UPGRADES; ++i) {
         std::cout << (i + 1) << ". " << names[choices[i]] << " - " << descriptions[choices[i]] << "\n";
     }
-    std::cout << "\nPress 1, 2 or 3: " << std::flush;
+    std::cout << "\n按 1、2 或 3 选择：" << std::flush;
     int key = KEY_NONE;
     while (key < '1' || key > '3') key = terminal.readKey();
     applyUpgrade(game, choices[key - '1']);
 }
 
 void drawGame(Terminal& terminal, const GameState& game, bool paused) {
+    // TODO 第 3 步：修改画布字符和颜色，就能设计自己的终端画面。
     char canvas[BOARD_HEIGHT][BOARD_WIDTH];
     int colors[BOARD_HEIGHT][BOARD_WIDTH];
     for (int y = 0; y < BOARD_HEIGHT; ++y) {
@@ -259,8 +265,8 @@ void drawGame(Terminal& terminal, const GameState& game, bool paused) {
     }
 
     terminal.moveHome();
-    std::cout << game.character.name << "  L" << game.level << "/5  HP " << game.lives
-              << "  S " << game.score << "  $ " << game.coins << "  E " << game.energy << "/8\n";
+    std::cout << game.character.name << "  关 " << game.level << "/5  命 " << game.lives
+              << "  分 " << game.score << "  金 " << game.coins << "  技 " << game.energy << "/8\n";
     for (int y = 0; y < BOARD_HEIGHT; ++y) {
         for (int x = 0; x < BOARD_WIDTH; ++x) {
             terminal.setColor(colors[y][x]);
@@ -269,16 +275,17 @@ void drawGame(Terminal& terminal, const GameState& game, bool paused) {
         terminal.resetColor();
         std::cout << '\n';
     }
-    std::cout << "A/D or arrows move   Space launch / skill   P pause   Q quit"
-              << "   Balls " << game.activeCount << "+" << game.pendingBalls.size << "     \n";
-    if (!game.activeCount && game.lives > 0) std::cout << "Press SPACE to launch the next ball.                         \n";
-    else std::cout << "                                                             \n";
-    if (paused) std::cout << "PAUSED - press P to continue or Q to leave this run.         \n";
-    else std::cout << "                                                             \n";
+    std::cout << "A/D 或方向键移动  空格发球/技能  P暂停  Q退出"
+              << "  球 " << game.activeCount << "+" << game.pendingBalls.size << "       \n";
+    if (!game.activeCount && game.lives > 0) std::cout << "按空格发射下一球。                                      \n";
+    else std::cout << "                                                        \n";
+    if (paused) std::cout << "游戏已暂停，按 P 继续或按 Q 退出本局。                 \n";
+    else std::cout << "                                                        \n";
     std::cout << std::flush;
 }
 
 void updateBall(GameState& game, int ballIndex) {
+    // TODO 第 4 步：先单独验证墙壁和托盘反弹，再继续扩展砖块碰撞。
     Ball& ball = game.balls[ballIndex];
     if (!ball.launched) {
         ball.x = game.paddleX;
@@ -353,6 +360,7 @@ void updateBall(GameState& game, int ballIndex) {
 }
 
 void handleKey(GameState& game, int key, bool& paused) {
+    // TODO 第 2 步：把新按键转换成对游戏状态的修改。
     if (key == KEY_LEFT) game.paddleX -= 3;
     if (key == KEY_RIGHT) game.paddleX += 3;
     int low = 2 + game.paddleWidth / 2;
@@ -405,7 +413,7 @@ bool operator>(const PlayerRecord& left, const PlayerRecord& right) {
 }
 
 std::ostream& operator<<(std::ostream& out, const PlayerRecord& record) {
-    out << record.name << " | score " << record.score << " | level " << record.level << " | coins " << record.coins;
+    out << record.name << " | 分数 " << record.score << " | 关卡 " << record.level << " | 金币 " << record.coins;
     return out;
 }
 
@@ -418,44 +426,41 @@ std::istream& operator>>(std::istream& in, PlayerRecord& record) {
 void showMenu(Terminal& terminal) {
     terminal.clear();
     terminal.setColor(COLOR_BLUE);
-    std::cout << "  ____                  ____            _     _ _     _ _      \n"
-                 " |  _ \\ ___   __ _ _   |  _ \\ __ _  __| | __| | | __| | | ___ \n"
-                 " | |_) / _ \\ / _` | | | |_) / _` |/ _` |/ _` | |/ _` | |/ _ \\\n"
-                 " |  _ < (_) | (_| | |_|  __/ (_| | (_| | (_| | | (_| | |  __/\n"
-                 " |_| \\_\\___/ \\__, |\\__, |_|   \\__,_|\\__,_|_|\\__,_|_|\\___|\n"
-                 "               |___/ |___/                                  \n";
+    std::cout << "================================\n"
+                 "          弹 球 肉 鸽            \n"
+                 "================================\n";
     terminal.resetColor();
-    std::cout << "\n  1  Start a run\n  2  Character gallery\n  3  Rules\n"
-                 "  4  Leaderboard\n  5  Data structure demo\n  Q  Quit\n\n"
-                 "  Use number keys to select an entry.\n" << std::flush;
+    std::cout << "\n  1  开始游戏\n  2  角色图鉴\n  3  游戏规则\n"
+                 "  4  排行榜\n  5  数据结构演示\n  Q  退出\n\n"
+                 "  按数字键选择菜单项。\n" << std::flush;
 }
 
 void showCharacters(Terminal& terminal, const Character* characters, int count) {
     terminal.clear();
-    std::cout << "CHARACTER GALLERY\n\n";
+    std::cout << "角色图鉴\n\n";
     for (int i = 0; i < count; ++i) {
         std::cout << (i + 1) << ". " << characters[i].name << "\n"
-                  << "   Starting balls: " << characters[i].initialBalls
-                  << "   Paddle width: " << characters[i].paddleWidth << "\n"
-                  << "   Passive: " << characters[i].passive << "\n"
-                  << "   Skill: " << characters[i].skill << "\n\n";
+                  << "   初始球数：" << characters[i].initialBalls
+                  << "   托盘宽度：" << characters[i].paddleWidth << "\n"
+                  << "   被动：" << characters[i].passive << "\n"
+                  << "   技能：" << characters[i].skill << "\n\n";
     }
-    std::cout << "Character lookup by name uses the overloaded == operator.\n"
-                 "Press any key to return.\n" << std::flush;
+    std::cout << "角色名称查询使用重载的 == 运算符。\n"
+                 "按任意键返回。\n" << std::flush;
     while (terminal.readKey() == KEY_NONE) {}
 }
 
 void showRules(Terminal& terminal) {
     terminal.clear();
-    std::cout << "RULES\n\n"
-                 "Clear every brick to advance. The run has five levels.\n"
-                 "Catch the ball with the paddle. If all balls are lost, one life is spent.\n"
-                 "If lives reach zero, the run ends. Clearing a level offers one of three upgrades.\n\n"
-                 "Red bricks take extra damage. Yellow bricks give coins. Green bricks may split.\n"
-                 "Cyan bricks slow balls. Purple bricks need multiple hits and restore skill energy.\n\n"
-                 "A/D or arrows move, Space launches or uses a charged skill, P pauses, Q leaves.\n"
-                 "The skill meter charges when bricks are hit and is ready at 8.\n\n"
-                 "Press any key to return.\n" << std::flush;
+    std::cout << "游戏规则\n\n"
+                 "击碎当前关卡所有砖块即可进入下一关，共有 5 关。\n"
+                 "用托盘接球；所有球都丢失时消耗 1 条命，生命为 0 时本局结束。\n"
+                 "每关通关后从 3 项随机强化中选择 1 项。\n\n"
+                 "红砖受到额外伤害，黄砖奖励金币，绿砖可能分裂出新球。\n"
+                 "青砖会让球减速，紫砖需要多次击中并补充技能能量。\n\n"
+                 "A/D 或方向键移动，空格发球或释放技能，P 暂停，Q 退出本局。\n"
+                 "击中砖块可以积攒技能能量，达到 8 点后即可释放技能。\n\n"
+                 "按任意键返回。\n" << std::flush;
     while (terminal.readKey() == KEY_NONE) {}
 }
 
@@ -485,24 +490,25 @@ void showDataStructureDemo(Terminal& terminal) {
     int lastEffect = 0;
     stack.pop(lastEffect);
 
-    Character demo = {0, "Split Hunter", "", "", 3, 7, 2};
-    PlayerRecord record = {"Demo", 120, 2, 4};
+    Character demo = {0, "分裂猎手", "", "", 3, 7, 2};
+    PlayerRecord record = {"演示", 120, 2, 4};
     terminal.setColor(COLOR_YELLOW);
-    std::cout << "DATA STRUCTURE DEMO\n\n";
+    std::cout << "数据结构演示\n\n";
     terminal.resetColor();
-    std::cout << "Sequential list of bricks: insert 4, find key 102 at index " << found
-              << ", erase it, remaining " << list.size << ".\n";
-    std::cout << "Circular ball queue: enqueue 1, 2, 3, dequeue " << nextBall
-              << ", remaining " << queue.size << ".\n";
-    std::cout << "Effect stack: push green split then cyan slow, pop last effect " << lastEffect << ".\n\n";
-    std::cout << "Character == \"Split Hunter\": " << (demo == "Split Hunter" ? "true" : "false") << "\n";
-    std::cout << "PlayerRecord << uses the output operator: " << record << "\n";
-    std::cout << "PlayerRecord >> reads a player's name when a run ends.\n\n";
-    std::cout << "Press any key to return.\n" << std::flush;
+    std::cout << "顺序表：插入 4 个砖块，查找 key=102 的位置为 " << found
+              << "，删除后剩余 " << list.size << " 个。\n";
+    std::cout << "循环队列：依次入队 1、2、3，出队 " << nextBall
+              << "，队列剩余 " << queue.size << " 个。\n";
+    std::cout << "效果栈：压入绿砖分裂和青砖减速，后进先出，弹出效果编号 " << lastEffect << "。\n\n";
+    std::cout << "角色 == \"分裂猎手\"：" << (demo == "分裂猎手" ? "成立" : "不成立") << "\n";
+    std::cout << "玩家记录 << 输出：" << record << "\n";
+    std::cout << "玩家记录 >> 在游戏结束后读取玩家名称。\n\n";
+    std::cout << "按任意键返回。\n" << std::flush;
     while (terminal.readKey() == KEY_NONE) {}
 }
 
 void playGame(Terminal& terminal, const Character& character, PlayerRecord& result) {
+    // TODO 第 8 步：这是游戏状态机主循环，按“输入、更新、碰撞、结算、绘制”顺序运行。
     GameState game = {};
     game.character = character;
     game.paddleX = BOARD_WIDTH / 2;
@@ -567,11 +573,11 @@ void playGame(Terminal& terminal, const Character& character, PlayerRecord& resu
     }
 
     terminal.clear();
-    std::cout << (game.won ? "RUN COMPLETE!\n\n" : "RUN OVER\n\n")
-              << "Character: " << game.character.name << "\n"
-              << "Level reached: " << game.level << "\n"
-              << "Score: " << game.score << "\nCoins: " << game.coins << "\n\n"
-              << "Press any key to return to the menu.\n" << std::flush;
+    std::cout << (game.won ? "恭喜通关！\n\n" : "本局结束\n\n")
+              << "角色：" << game.character.name << "\n"
+              << "到达关卡：" << game.level << "\n"
+              << "得分：" << game.score << "\n金币：" << game.coins << "\n\n"
+              << "按任意键返回主菜单。\n" << std::flush;
     result.score = game.score;
     result.level = game.level;
     result.coins = game.coins;
@@ -592,9 +598,9 @@ void showLeaderboard(Terminal& terminal, const PlayerRecord* records, int count)
             }
         }
     }
-    std::cout << "LEADERBOARD\n\n";
-    if (count == 0) std::cout << "No runs recorded this session yet.\n";
+    std::cout << "排行榜\n\n";
+    if (count == 0) std::cout << "本次运行还没有记录。\n";
     for (int i = 0; i < count; ++i) std::cout << (i + 1) << ". " << sorted[i] << "\n";
-    std::cout << "\nPress any key to return.\n" << std::flush;
+    std::cout << "\n按任意键返回。\n" << std::flush;
     while (terminal.readKey() == KEY_NONE) {}
 }

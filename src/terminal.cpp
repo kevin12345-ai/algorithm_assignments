@@ -22,6 +22,7 @@ bool keyAvailable(int milliseconds) {
 }
 
 Terminal::Terminal() : active(false), colors(std::getenv("NO_COLOR") == nullptr) {
+    // TODO 第 2 步：先理解 termios 如何让输入不需要回车，再考虑 Windows 兼容。
     if (isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &savedSettings) == 0) {
         settingsSaved = true;
         termios raw = savedSettings;
@@ -64,6 +65,7 @@ void Terminal::endLineInput() {
 }
 
 int Terminal::readKey() {
+    // TODO 第 2 步：如果要增加暂停、技能或菜单快捷键，在这里增加按键映射。
     unsigned char ch = 0;
     if (!keyAvailable(0) || read(STDIN_FILENO, &ch, 1) != 1) return KEY_NONE;
     if (ch == 27) {
