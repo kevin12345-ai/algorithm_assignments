@@ -1,11 +1,29 @@
 #ifndef CHARACTER_H
 #define CHARACTER_H
 
+//伤害类型
+enum DamageType {
+    normal_damage = 0,
+    fire_damage,
+    ice_damage,
+    poison_damage
+};
+
+//伤害状态
+struct DamageState {
+    char normal_state;
+    char fire_state;
+    char ice_state;
+    char poison_state;
+};
+
 // 角色在局内会动态变化的状态（测试阶段和游戏循环都会用到）
 struct CharacterState {
     int balls;
     int damage;
     int shields;
+    DamageState damageState;
+    DamageType damageType;
 };
 
 // 技能函数指针：参数必须是 CharacterState*（传指针本身就能修改结构体里的字段，不需要再加 &）
