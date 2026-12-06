@@ -15,6 +15,7 @@ add_executable(rogue_paddle
 add_executable(rogue_paddle_workshop
     practice/main.cpp
     practice/character.cpp
+    practice/record.cpp
     practice/game.cpp
     practice/terminal.cpp
 )

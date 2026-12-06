@@ -1,19 +1,26 @@
-#ifndef ROGUE_PADDLE_PRACTICE_TERMINAL_HPP
-#define ROGUE_PADDLE_PRACTICE_TERMINAL_HPP
+#ifndef TERMINAL_H
+#define TERMINAL_H
+
+// ============================================================
+// 模块 4：Linux 终端实时输入与彩色绘制控制
+// ============================================================
 
 enum KeyCode {
     KEY_NONE = 0,
     KEY_LEFT = 1001,
     KEY_RIGHT,
+    KEY_UP,
+    KEY_DOWN,
     KEY_ESCAPE
 };
 
-/* TODO 第 2 步：把按键原始字符转为 KeyCode，游戏逻辑就不用处理转义序列。 */
-void initializeTerminal();
+void initTerminal();
 void restoreTerminal();
 int readKey();
 void clearScreen();
 void moveCursorHome();
+void hideCursor();
+void showCursor();
 void setTextColor(int ansiColor);
 void resetTextColor();
 

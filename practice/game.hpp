@@ -1,64 +1,59 @@
-#ifndef ROGUE_PADDLE_PRACTICE_GAME_HPP
-#define ROGUE_PADDLE_PRACTICE_GAME_HPP
+#ifndef GAME_H
+#define GAME_H
 
 #include "character.hpp"
 #include "data_structures.hpp"
+#include "record.hpp"
 
-const int PRACTICE_BOARD_WIDTH = 60;
-const int PRACTICE_BOARD_HEIGHT = 24;
-const int PRACTICE_MAX_BALLS = 48;
-const int PRACTICE_MAX_BRICKS = 100;
+// ============================================================
+// 模块 5：弹球肉鸽游戏核心逻辑
+// ============================================================
 
-struct Ball {
-    double x;          // 球心的横坐标
-    double y;          // 球心的纵坐标
-    double vx;         // 每帧横向位移，方向由正负决定
-    double vy;         // 每帧纵向位移
-    int color;         // ANSI 颜色编号，绘制时传给 setTextColor
-    bool launched;     // false 表示球还停在托盘上等待发射
-};
+const int BOARD_WIDTH = 60;
+const int BOARD_HEIGHT = 24;
+const int MAX_LEVEL = 5;
 
-struct Brick {
-    int key;           // 砖块唯一编号，用于顺序表查找
-    int x;             // 砖块左上角横坐标
-    int y;             // 砖块左上角纵坐标
-    int width;         // 砖块占用的字符格数
-    int hp;            // 剩余耐久，减到 0 时从顺序表删除
-    int type;          // 颜色/效果类型
-};
-
-struct CollisionEffect {
-    int type;
-    int x;
-    int y;
-};
-
-/* TODO 第 2 步：把运行中的所有数据集中保存，便于函数通过参数修改游戏。 */
 struct GameState {
-    Character character;   // 本局选择的角色配置
-    CharacterState characterState; // 本局变化中的球数、伤害和护盾
-    SequentialList<Brick, PRACTICE_MAX_BRICKS> bricks; // 砖块线性表
-    CircularQueue<Ball, PRACTICE_MAX_BALLS> pendingBalls; // 等待生成的球队列
-    EffectStack<CollisionEffect, 64> effects; // 等待处理的砖块效果栈
-    Ball balls[PRACTICE_MAX_BALLS]; // 固定数组保存场上所有球
-    bool ballActive[PRACTICE_MAX_BALLS]; // 对应球槽是否正在使用
-    int activeBallCount;    // 场上活动球数量
-    int paddleX;            // 托盘中心横坐标
-    int paddleWidth;        // 托盘宽度
-    int level;              // 当前关卡编号
-    int lives;              // 剩余生命
-    int score;              // 本局分数
-    int energy;             // 主动技能能量
-    bool running;           // 主循环是否继续
+    Character character;          // 本局选用的角色配置
+    CharacterState state;         // 动态属性（球数、伤害、护盾）
+
+    // 三大核心数据结构
+    BrickList bricks;             // 顺序表：当前关卡所有砖块
+    BallQueue pendingBalls;       // 循环队列：等待发射/生成的弹球
+    EffectStack effects;          // 顺序栈：击碎砖块触发的连锁效果
+
+    // 场上活动弹球（定长数组 + 有效标记）
+    Ball balls[MAX_BALLS];
+    bool ballActive[MAX_BALLS];
+    int activeBallCount;
+
+    // 托盘与关卡状态
+    int paddleX;                  // 托盘中心横坐标
+    int paddleWidth;              // 托盘宽度
+    int level;                    // 当前关卡 (1..MAX_LEVEL)
+    int lives;                    // 剩余生命
+    int score;                    // 当前得分
+    int coins;                    // 金币数
+    int energy;                   // 主动技能能量 (满 100 可按空格/技能键释放)
+    int slowFrames;               // 青砖减速剩余帧数
+    bool paused;                  // 是否暂停
+    bool running;                 // 游戏主循环标志
 };
 
-void initializeGame(GameState* game, const Character* character);
-void initializeLevel(GameState* game);
-void runGame(GameState* game);
-void updateGame(GameState* game, int key);
+void initGame(GameState* game, const Character* character);
+void initLevel(GameState* game);
+void spawnBallOnPaddle(GameState* game);
+void launchBalls(GameState* game);
+void drainPendingBalls(GameState* game);
+
+void handleInput(GameState* game, int key);
 void updateBalls(GameState* game);
-void resolveCollisions(GameState* game);
+void resolveBrickCollisions(GameState* game);
 void processEffects(GameState* game);
+void chooseUpgrade(GameState* game);
 void drawGame(const GameState* game);
+
+// 运行完整一局游戏，结束后把成绩写入 outRecord（如果非空）
+void runGame(GameState* game, PlayerRecord* outRecord);
 
 #endif
