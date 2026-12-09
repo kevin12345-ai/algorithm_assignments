@@ -56,9 +56,15 @@ struct BrickList {
     //   2) 从后往前搬移元素：for (int i = size; i > index; --i) data[i] = data[i - 1];
     //   3) 写入 data[index] = value; 并让 size++，返回 true。
     bool insert(int index, const Brick& value) {
-        (void)index;
-        (void)value;
-        return false;
+        if (size >= MAX_BRICKS || index < 0 || index > size) {
+            return false;
+        }
+        for (int i = size; i > index; --i) {
+            data[i] = data[i - 1];
+        }
+        data[index] = value;
+        size++;
+        return true;
     }
 
     // 尾插快捷函数（实现 insert 后它就自动可用）
@@ -73,13 +79,23 @@ struct BrickList {
     //   3) size--，返回 true。
     // 坑点提醒：以后在游戏里边遍历边删除砖块时，删除后要记得让外层循环下标退回一格（或倒序遍历），否则会跳过下一个砖块！
     bool erase(int index) {
-        (void)index;
-        return false;
+        if (index < 0 || index >= size) {
+            return false;
+        }
+        for (int i = index; i < size - 1; ++i) {
+            data[i] = data[i + 1];
+        }
+        size--;
+        return true;
     }
 
     // [任务 2.3] 按编号 key 线性查找砖块，找到返回下标，找不到返回 -1
     int findByKey(int key) const {
-        (void)key;
+        for (int i = 0; i < size; ++i) {
+            if (data[i].key == key) {
+                return i;
+            }
+        }
         return -1;
     }
 };
@@ -110,8 +126,14 @@ struct BallQueue {
     //   3) 队尾循环后移：rear = (rear + 1) % MAX_BALLS;
     //   4) size++，返回 true。
     bool enqueue(const Ball& value) {
-        (void)value;
-        return false;
+        if (isFull()) {
+            return false;
+        }
+        data[rear] = value;
+        // 对队尾取余，使其循环回到数组开头，实现头尾相连
+        rear = (rear + 1) % MAX_BALLS;
+        size++;
+        return true;
     }
 
     // [任务 2.5] 出队（取出的元素通过指针 out 传出）
@@ -121,8 +143,13 @@ struct BallQueue {
     //   3) 队头循环后移：front = (front + 1) % MAX_BALLS;
     //   4) size--，返回 true。
     bool dequeue(Ball* out) {
-        (void)out;
-        return false;
+        if (isEmpty() || out == nullptr) {
+            return false;
+        }
+        *out = data[front];
+        front = (front + 1) % MAX_BALLS;
+        size--;
+        return true;
     }
 };
 
@@ -144,15 +171,23 @@ struct EffectStack {
     // [任务 2.6] 压栈
     // 思路：栈满返回 false；否则 data[top] = value; top++; 返回 true。
     bool push(const CollisionEffect& value) {
-        (void)value;
-        return false;
+        if (isFull()) {
+            return false;
+        }
+        data[top] = value;
+        top++;
+        return true;
     }
 
     // [任务 2.7] 弹栈（取出的元素通过指针 out 传出）
     // 思路：栈空或 out == nullptr 返回 false；否则先 top--，再 *out = data[top]; 返回 true。
     bool pop(CollisionEffect* out) {
-        (void)out;
-        return false;
+        if (isEmpty() || out == nullptr) {
+            return false;
+        }
+        top--;
+        *out = data[top];
+        return true;
     }
 };
 
